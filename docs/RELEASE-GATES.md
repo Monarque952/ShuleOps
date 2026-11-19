@@ -14,3 +14,7 @@ Statut initial du dépôt : **DOCUMENTATION_ONLY**. Aucune API scolaire, migrati
 | G7 — Externe | Vérifications applicables aux données de mineurs, paiements et fiscalité | NON_VÉRIFIÉ |
 
 Un gate n'est marqué PASS qu'avec commit, version, rapport de tests et contexte d'environnement; une preuve CI synthétique n'atteste pas une conformité opérationnelle.
+
+## Mise à jour de cadrage du 19/11/2026
+
+Le [programme S0–S9](EXECUTION-PLAN-AND-QUALITY-GATES.md) ajoute les recettes précises pour maternelle, primaire, secondaire général/technique et LMD, dossier académique inter-école, multi-rôle, idempotence financière et portail des parents. L'ajout de la présente documentation **ne fait passer aucun gate à PASS** : le backend scolaire reste à développer.

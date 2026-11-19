@@ -1,3 +1,5 @@
+> **PLAN HISTORIQUE — programme de réalisation détaillé remplacé par [EXECUTION-PLAN-AND-QUALITY-GATES.md](EXECUTION-PLAN-AND-QUALITY-GATES.md) le 19/11/2026.** Les statuts et séquences de ce plan initial sont indicatifs; le Core demeure en lecture seule.
+
 # Feuille de route initiale ShuleOps
 
 **Statut : proposition; pas un pourcentage de développement.**

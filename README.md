@@ -16,10 +16,11 @@ Le mode d'hébergement du service académique est une **décision proposée, non
 
 ## Démarrer
 
-1. Lire [périmètre MVP](docs/SCOPE-MVP.md) et [feuille de route](docs/ROADMAP.md).
-2. Respecter les [contrats Core](docs/INTEGRATION-CORE.md) et les [règles de confidentialité](docs/SECURITY-PRIVACY.md).
-3. Suivre [AGENTS.md](AGENTS.md) pour toute tâche confiée à Codex et [CONTRIBUTING.md](CONTRIBUTING.md) pour les changements.
-4. Les jalons de la [recette](docs/RELEASE-GATES.md) conditionnent les déclarations de disponibilité.
+1. **Lire d'abord le [cadrage métier V1 consolidé](docs/PRODUCT_REQUIREMENTS_V1.md), [sa traçabilité Q01–44](docs/TRACEABILITY-ANSWERS-01-44.md) et l'[ADR-002](docs/ADR-002-EDUCATION-DOMAIN-AND-TENANCY.md).** L'ancienne [note de cadrage MVP](docs/SCOPE-MVP.md) demeure historique.
+2. Lire le [plan d'exécution et ses gates](docs/EXECUTION-PLAN-AND-QUALITY-GATES.md) et les [demandes au Core (lecture seule)](docs/CORE-CHANGE-REQUESTS-READ-ONLY.md).
+3. Respecter les [contrats Core](docs/INTEGRATION-CORE.md), les [règles de confidentialité](docs/SECURITY-PRIVACY.md) et le [registre des sources](docs/RESEARCH-AND-VALIDATION-REGISTER.md).
+4. Suivre [AGENTS.md](AGENTS.md) pour toute tâche confiée à Codex et [CONTRIBUTING.md](CONTRIBUTING.md) pour les changements.
+5. Les jalons de la [recette](docs/RELEASE-GATES.md) conditionnent les déclarations de disponibilité.
 
 **Ce dépôt n'est pas une application exécutable à ce stade.** Il ne contient ni serveur scolaire déployé, ni migration de base académique, ni intégration runtime validée.
 
@@ -35,3 +36,14 @@ Le mode d'hébergement du service académique est une **décision proposée, non
 ## Propriété et licences
 
 Projet privé et propriétaire. Voir [LICENSE](LICENSE), [NOTICE](NOTICE) et son dossier [IP-006 dans Ameno-IP-Vault](https://github.com/jupi-z/Ameno-IP-Vault/tree/main/ownership/shuleops). Les notices concernent les créations originales et n'affectent pas les droits préexistants des tiers. Aucun contrat d'exploitation n'est présumé signé. L'ancien dépôt `jupi-z/orient` reste distinct.
+
+## Spécifications complémentaires
+
+- [Dossier académique et compte unique](docs/IDENTITY-ROLE-LEARNER-RECORD.md)
+- [Domaines et politiques pédagogiques](docs/ACADEMIC-DOMAIN-AND-POLICIES.md)
+- [Permissions et approbations](docs/PERMISSIONS-AND-WORKFLOWS.md)
+- [Admissions, transferts et documents](docs/ADMISSIONS-TRANSFERS-DOCUMENTS.md)
+- [Finances, abonnements et conformité](docs/FINANCE-BILLING-AND-COMPLIANCE.md)
+- [Import, hors ligne et exploitation](docs/MIGRATION-OFFLINE-OPERATIONS.md)
+
+**Règle durable :** les documents décrivent une **cible** ; la réalité du code et les preuves de tests font autorité pour la disponibilité.
