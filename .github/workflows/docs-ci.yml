@@ -1,0 +1,38 @@
+name: ShuleOps Documentation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check initial docs and basic invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in README.md AGENTS.md CONTRIBUTING.md LICENSE NOTICE docs/ADR-001-ARCHITECTURE.md docs/SCOPE-MVP.md docs/INTEGRATION-CORE.md docs/SECURITY-PRIVACY.md docs/ROADMAP.md docs/RELEASE-GATES.md; do
+            test -s "$f"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('.')
+          for p in root.rglob('*'):
+              if not p.is_file() or '.git' in p.parts:
+                  continue
+              if p.suffix not in {'.md', '.yml', '.yaml', '.csv', '.json'} and p.name not in {'LICENSE', 'NOTICE', 'AGENTS.md', '.editorconfig', '.gitignore'}:
+                  continue
+              text = p.read_text(encoding='utf-8')
+              assert '\x00' not in text, f'NUL byte in {p}'
+          readme = Path('README.md').read_text(encoding='utf-8')
+          assert 'Monarque Connect' in readme
+          assert 'aucun module scolaire' in readme
+          print('ShuleOps documentation checks passed.')
+          PY
