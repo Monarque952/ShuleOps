@@ -1,3 +1,5 @@
+> **NOTE HISTORIQUE — l'orientation métier détaillée est documentée dans [ADR-002](ADR-002-EDUCATION-DOMAIN-AND-TENANCY.md).** Cette ADR-001 subsiste pour traçabilité, sans autoriser de modification du Core.
+
 # ADR-001 — Domaine académique ShuleOps et Core Monarque Connect
 
 **Date :** 2026-11-19  

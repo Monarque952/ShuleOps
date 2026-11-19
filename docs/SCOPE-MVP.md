@@ -1,3 +1,5 @@
+> **ARCHIVE / HISTORIQUE — supersédé comme périmètre fonctionnel par [PRODUCT_REQUIREMENTS_V1](PRODUCT_REQUIREMENTS_V1.md) (19/11/2026).** Les décisions ci-dessous restent conservées comme trace du cadrage initial; ne pas les utiliser pour restreindre la V1 backend multi-niveaux.
+
 # ShuleOps — périmètre de MVP envisagé
 
 **Statut : conception, non implémenté.** Les intitulés ci-dessous sont des objectifs et non des fonctionnalités disponibles.

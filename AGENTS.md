@@ -7,7 +7,7 @@
 - Ne jamais copier les sources, schémas, services NestJS ou migrations du Core dans ShuleOps; ne jamais créer de ledger concurrent pour les factures, paiements et mouvements de caisse.
 
 ## Avant de coder
-1. Lire `README.md`, `docs/ADR-001-ARCHITECTURE.md`, `docs/SCOPE-MVP.md`, `docs/INTEGRATION-CORE.md`, `docs/SECURITY-PRIVACY.md`, `docs/ROADMAP.md` et `docs/RELEASE-GATES.md`.
+1. Lire `README.md`, `docs/PRODUCT_REQUIREMENTS_V1.md`, `docs/ADR-002-EDUCATION-DOMAIN-AND-TENANCY.md`, `docs/CORE-CHANGE-REQUESTS-READ-ONLY.md`, `docs/IDENTITY-ROLE-LEARNER-RECORD.md`, `docs/ACADEMIC-DOMAIN-AND-POLICIES.md`, `docs/FINANCE-BILLING-AND-COMPLIANCE.md`, `docs/EXECUTION-PLAN-AND-QUALITY-GATES.md`, `docs/RESEARCH-AND-VALIDATION-REGISTER.md` et `docs/RELEASE-GATES.md`.
 2. Vérifier les contrats effectivement disponibles du Core en lecture seule; conserver URL, version et SHA de provenance, distinguer `LIVRÉ`, `PROPOSÉ`, `BLOQUÉ`, `TESTÉ`.
 3. Avant tout changement structurel, proposer un ADR avec alternatives, frontières de données, autorisations, tests et compatibilité.
 4. Aucune supposition concernant les endpoints, les prix, le système d'identité parent/élève, l'existence de `SHULEOPS` dans le catalogue Core, ni la disponibilité de PSP/IA/fiscalisation.
