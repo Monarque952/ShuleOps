@@ -4,7 +4,7 @@
 
 ## Vue globale
 
-`mermaid
+```mermaid
 flowchart TB
     U["Utilisateurs"] --> I["Web, mobile, site public, API"]
     I --> A["CDN, gateway, authentification, autorisation"]
@@ -22,7 +22,7 @@ flowchart TB
     M --> X["Paiements, email, SMS, WhatsApp et OCR optionnels"]
     D --> B["Sauvegardes chiffrées"]
     M --> O["Monitoring, logs, sécurité, confidentialité"]
-`
+```
 
 ## Modules
 
@@ -41,7 +41,7 @@ flowchart TB
 
 ## Activation par établissement
 
-`mermaid
+```mermaid
 flowchart TD
     O["Établissement"] --> F["Formule / abonnement"]
     F --> M["Modules activés"]
@@ -49,20 +49,20 @@ flowchart TD
     P --> UI["Fonctions visibles"]
     P --> API["Routes accessibles"]
     API --> S["Données limitées au tenant"]
-`
+```
 
 États : `COMING_SOON`, `AVAILABLE`, `TRIAL`, `ACTIVE`, `SUSPENDED`, `DISABLED`.
 
 ## Structure interne de chaque module
 
-`mermaid
+```mermaid
 flowchart TB
     M["Module"] --> D["Domaine : règles métier"]
     M --> A["Application : cas d usage"]
     M --> I["Infrastructure : base et services"]
     M --> P["Présentation : API et interface"]
     M --> T["Tests et gate de disponibilité"]
-`
+```
 
 Les modules ne partagent pas leurs repositories privés. Ils communiquent par services publics, commandes, requêtes et événements internes.
 
@@ -78,7 +78,7 @@ Les modules ne partagent pas leurs repositories privés. Ils communiquent par se
 
 ## Livraison progressive
 
-`mermaid
+```mermaid
 flowchart LR
     S0["Fondations"] --> V1["Scolarité essentielle"]
     V1 --> V2["Admissions et documents"]
@@ -86,13 +86,13 @@ flowchart LR
     V3 --> V4["Portails utilisateurs"]
     V4 --> V5["Université"]
     V5 --> V6["Mobile et offline avancé"]
-`
+```
 
 Chaque version possède son interface, ses règles, ses permissions, ses migrations, ses tests, son audit et sa recette métier.
 
 ## Structure de code
 
-`text
+```text
 src/
 ├── core/ identity/ tenancy/ permissions/ entitlements/ audit/ workflows/
 ├── modules/ administration/ learners/ admissions/ enrollment/ staff/
@@ -100,7 +100,7 @@ src/
 │   school-finance/ communication/ reporting/ imports/ exports/
 ├── platform/ api/ events/ jobs/ search/ offline/ storage/
 └── infrastructure/ database/ cache/ queues/ payments/ messaging/ monitoring/
-`
+```
 
 ## Évolution
 
