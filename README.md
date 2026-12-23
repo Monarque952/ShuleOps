@@ -1,49 +1,34 @@
 # ShuleOps O.R.I.E.N.T.
 
-> **Statut : cadrage initial — aucun module scolaire n'est encore implémenté.**
+> **Statut : cadrage architectural — aucun module scolaire fonctionnel n'est encore implémenté.**
 
-ShuleOps O.R.I.E.N.T. est une plateforme **propriétaire de gestion scolaire** en construction. Son domaine académique (élèves, classes, inscriptions, enseignements, évaluations, présences, bulletins, relations avec les responsables) sera développé spécifiquement pour ShuleOps, sans ERPNext ni Frappe Education.
+ShuleOps est une plateforme propriétaire autonome de gestion scolaire et universitaire, couvrant progressivement tous les niveaux d'enseignement.
 
-## Architecture prévue
+## Architecture retenue
 
-- **ShuleOps** : règles et modèles pédagogiques, services et interfaces scolaires, tests et contrats d'intégration.
-- **Monarque Connect** : Core transactionnel partagé, actuellement source de vérité pour les organisations, établissements, identités internes, autorisations communes, finance canonique, documents financiers et événements.
-- **Frontière** : API et contrats versionnés. Aucun fork du Core, aucun accès direct à sa base, aucun second ledger financier.
-- **Produit SHULEOPS** : **non enregistré** dans le catalogue du Core à la date de référence; son intégration et ses droits restent à développer et valider.
-- **Parents et élèves** : accès futur sous réserve d'un mécanisme d'identité et de relations vérifiées, non présumé livré.
+ShuleOps est un **monolithe modulaire autonome**, sans dépendance fonctionnelle à Monarque Connect : backend, base PostgreSQL, identité, permissions, finance et facturation lui appartiennent.
 
-Le mode d'hébergement du service académique est une **décision proposée, non encore validée** : voir [ADR-001](docs/ADR-001-ARCHITECTURE.md).
+Le système est conçu pour être utilisable progressivement : chaque module livré doit être complet et exploitable sans attendre la fin des autres modules.
 
-## Démarrer
+L'architecture complète et ses graphiques sont dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-1. **Lire d'abord le [cadrage métier V1 consolidé](docs/PRODUCT_REQUIREMENTS_V1.md), [sa traçabilité Q01–44](docs/TRACEABILITY-ANSWERS-01-44.md) et l'[ADR-002](docs/ADR-002-EDUCATION-DOMAIN-AND-TENANCY.md).** L'ancienne [note de cadrage MVP](docs/SCOPE-MVP.md) demeure historique.
-2. Lire le [plan d'exécution et ses gates](docs/EXECUTION-PLAN-AND-QUALITY-GATES.md) et les [demandes au Core (lecture seule)](docs/CORE-CHANGE-REQUESTS-READ-ONLY.md).
-3. Respecter les [contrats Core](docs/INTEGRATION-CORE.md), les [règles de confidentialité](docs/SECURITY-PRIVACY.md) et le [registre des sources](docs/RESEARCH-AND-VALIDATION-REGISTER.md).
-4. Suivre [AGENTS.md](AGENTS.md) pour toute tâche confiée à Codex et [CONTRIBUTING.md](CONTRIBUTING.md) pour les changements.
-5. Les jalons de la [recette](docs/RELEASE-GATES.md) conditionnent les déclarations de disponibilité.
+## Priorité de développement
 
-**Ce dépôt n'est pas une application exécutable à ce stade.** Il ne contient ni serveur scolaire déployé, ni migration de base académique, ni intégration runtime validée.
+Le premier développement sera le **socle de fondations**, puis la **Scolarité essentielle** : identité, établissements, permissions, activation, audit, années, programmes, classes, élèves, responsables, inscriptions, personnel, présences, évaluations et premiers bulletins.
 
-## Références du Core auditées (lecture seule)
+Cette première tranche doit déjà être utilisable par une école pilote.
 
-- [Monarque Connect](https://github.com/jupi-z/Monarque-Connect), branche `main`, référence examinée `9572010106f365e4a821808657e8263a5441b2aa` au 19 novembre 2026.
-- [Architecture de partage du Core, ADR-039](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/104_ADR_039_SHARED_COMMERCE_CORE_ZAMUREK.md).
-- [Entitlements par produit](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/116_C1_PRODUCT_CATALOG_AND_ENTITLEMENTS_CONTRACT.md).
-- [Contrats API pour un frontend pilote](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/150_C8_BACKEND_TO_FRONTEND_PILOT_HANDOFF.md).
+## Documentation
 
-> **Restriction actuelle :** ne faire **aucun changement** dans le dépôt Monarque Connect. Toute extension future du Core sera spécifiée ici et soumise séparément à autorisation explicite.
-
-## Propriété et licences
-
-Projet privé et propriétaire. Voir [LICENSE](LICENSE), [NOTICE](NOTICE) et son dossier [IP-006 dans Ameno-IP-Vault](https://github.com/jupi-z/Ameno-IP-Vault/tree/main/ownership/shuleops). Les notices concernent les créations originales et n'affectent pas les droits préexistants des tiers. Aucun contrat d'exploitation n'est présumé signé. L'ancien dépôt `jupi-z/orient` reste distinct.
-
-## Spécifications complémentaires
-
-- [Dossier académique et compte unique](docs/IDENTITY-ROLE-LEARNER-RECORD.md)
+- [Architecture complète et graphiques](docs/ARCHITECTURE.md)
+- [Exigences métier V1](docs/PRODUCT_REQUIREMENTS_V1.md)
+- [Identité, rôles et dossier apprenant](docs/IDENTITY-ROLE-LEARNER-RECORD.md)
 - [Domaines et politiques pédagogiques](docs/ACADEMIC-DOMAIN-AND-POLICIES.md)
-- [Permissions et approbations](docs/PERMISSIONS-AND-WORKFLOWS.md)
 - [Admissions, transferts et documents](docs/ADMISSIONS-TRANSFERS-DOCUMENTS.md)
-- [Finances, abonnements et conformité](docs/FINANCE-BILLING-AND-COMPLIANCE.md)
-- [Import, hors ligne et exploitation](docs/MIGRATION-OFFLINE-OPERATIONS.md)
+- [Finances et conformité](docs/FINANCE-BILLING-AND-COMPLIANCE.md)
+- [Plan d'exécution et gates](docs/EXECUTION-PLAN-AND-QUALITY-GATES.md)
+- [Sécurité et confidentialité](docs/SECURITY-PRIVACY.md)
 
-**Règle durable :** les documents décrivent une **cible** ; la réalité du code et les preuves de tests font autorité pour la disponibilité.
+## Règle de disponibilité
+
+Une fonction n'est déclarée disponible qu'après code, migrations, permissions, tests, audit, documentation et recette métier.
