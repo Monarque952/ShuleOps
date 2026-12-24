@@ -1,28 +1,26 @@
-# Import, synchronisation, conservation et exploitation
+# Imports, mode hors ligne, conservation et exploitation
 
-**Statut : politique de conception; aucun mécanisme de production attesté.**
+**Statut : politique cible ; aucun mécanisme de production attesté.**  
+**Références :** [ADR-009](ADR-009-OFFLINE-SYNCHRONIZATION.md), [ADR-010](ADR-010-SECURITY-PRIVACY-AND-AUDIT.md), [ADR-011](ADR-011-OPERATIONS-AND-RELIABILITY.md).
 
-## Onboarding et import de données
+## Imports
 
-Établissement vérifié par la plateforme, puis création/association à l'Organization du Core et activation produit ShuleOps avec droits distincts. L'onboarding libre pourra être envisagé après contrôle des abus, du cycle d'abonnement et des permissions. Ne pas demander deux comptes au même utilisateur s'il appartient déjà à Connect.
+Excel/CSV en priorité : validation des en-têtes, prévisualisation, mapping, contrôle des doublons, dates/programmes/notes, corrections manuelles, rapport d'anomalies, import idempotent, rollback logique et provenance. Fixtures synthétiques en développement et CI. Aucun scraping ni accès à la base d'un ancien logiciel sans mandat.
 
-Importer depuis Excel/CSV (prioritaire), fichiers structurés ou exports d'autres logiciels, via validation d'entêtes, prévisualisation, correspondance des colonnes, contrôle d'unicité, dates/programmes/notes, corrections manuelles, rapport d'anomalies, import idempotent, rollback logique et preuve de provenance. Préparer un modèle d'import par niveau et des tests avec données fictives. Aucun scraping ou accès à la base de l'ancien logiciel sans mandat.
+## Mode hors ligne
 
-## Déconnexion
+V1 limitée aux brouillons, appels de présence non finalisés et notes non publiées. Pas de confirmation financière, publication officielle, changement de permissions ou transfert inter-tenant hors connexion.
 
-- UI progressive/offline pour brouillons non financiers et saisies de présence/notes **non publiées**, par établissement, avec dispositif autorisé, chiffrement local, durée de conservation bornée et synchronisation versionnée.
-- La déconnexion ne crée ni nouvelle autorité tenant, ni facture réglée, ni bulletin publié, ni accès à dossier après révocation non vérifiée.
-- Reconnexion : revalidation de l'identité, permission, affectation et période avant commit; conflit → file de résolution auditable, jamais dernier auteur gagnant silencieusement.
-- Ne pas activer offline de données mineurs sur appareil partagé sans mesure de sécurité adaptée.
+Chaque commande conserve identifiant, tenant, utilisateur/appareil, version attendue, clé d'idempotence et statut. À la reconnexion, le serveur revalide identité, tenant, permission, affectation, module et version. Conflit explicite ; pas de last-write-wins global. Chiffrement local, durée de cache bornée et cache sensible désactivé par défaut sur appareils partagés.
 
 ## Conservation et résiliation
 
-À préciser légalement (durées de conservation par type de document, majeure/mineur, archives d'établissement, fiscalité). Propositions de contrôle : politique versionnée par juridiction; conservation du minimum nécessaire; export autorisé chiffré; preuve d'intégrité; chiffrement au repos, journal des accès, sauvegarde hors VPS, exercice de restauration, retrait d'accès à la résiliation. **Aucune durée légale précise n'est affirmée sans revue applicable.**
+Les durées de conservation par catégorie, mineur/majeur, archive, fiscalité et droits des personnes nécessitent une validation juridique locale. Aucune durée légale n'est inventée. Export chiffré, contrôle d'accès, preuve d'intégrité, retrait des accès et suppression selon politique validée.
 
-## Exploitation technique
+## Exploitation
 
-Monitoring santé API et intégrations, corrélation requests, journaux sans PII, limitation d'accès staff support, rotation secrets, supervision externe, SLA cible à fixer plus tard, exercices restauration DB + objet, mesure p95 sur parcours académiques (pas seulement /health).
+Séparer les environnements et secrets. Monitoring API, base, jobs, outbox, stockage et intégrations ; logs sans PII inutile ; accès support limité et audité ; sauvegardes chiffrées hors hôte ; restauration conjointe DB + objets testée ; RPO/RTO fixés avant pilote.
 
 ## Multilingue
 
-Catalogue i18n dès le début avec identifiants de message, formats locale/date/monnaie et templates de documents traduisibles. Français en première interface; anglais ensuite. Notes et contenus saisis par les écoles restent dans leur langue originale, aucune traduction automatique non approuvée.
+Catalogue i18n avec identifiants de messages, formats de dates/monnaies et templates traduisibles. Français au lancement, anglais ensuite. Les contenus scolaires saisis restent dans leur langue originale ; aucune traduction automatique non approuvée.
