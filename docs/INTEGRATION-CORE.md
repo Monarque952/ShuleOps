@@ -1,42 +1,45 @@
-# Contrat cible ShuleOps ↔ Monarque Connect
+# Intégrations externes et éventuelle fédération avec Monarque Connect
 
-**Statut : cible; aucun runtime ShuleOps ↔ Core n'est déclaré livré. Monarque Connect est en lecture seule dans cette mission.**
+**Statut : aucune intégration runtime ShuleOps ↔ Monarque Connect n'est requise ni déclarée livrée.**
 
-## Ownership des données
+## Principe souverain
 
-| Référentiel / opération | Autorité |
+ShuleOps fonctionne de manière autonome : authentification, sessions, organisations, établissements, permissions, modules, données scolaires, School Finance et SaaS Billing sont gérés par ShuleOps.
+
+Monarque Connect peut être étudié comme fournisseur externe facultatif de capacités partagées uniquement après mandat distinct, contrat versionné, revue de sécurité et tests de compatibilité. Son indisponibilité ne doit pas empêcher les fonctions autonomes de ShuleOps.
+
+Aucun accès direct à sa base, copie de schéma, dépendance d'identifiants internes ou fallback vers ses entitlements n'est autorisé.
+
+## Ownership ShuleOps
+
+| Donnée / capacité | Autorité actuelle |
 |---|---|
-| Utilisateur interne, sessions staff, Organization, Establishment | Monarque Connect |
-| Catalogue produit, subscription, entitlements, quotas et suspension | Monarque Connect |
-| Élève, responsable, année, classe, matière, affectation, présence, note, bulletin | ShuleOps |
-| Définition des frais, échéancier et attribution de remise/bourse scolaire | ShuleOps |
-| Facture commerciale effective, PaymentRecord, compte/mouvement de caisse, reçu financier | Monarque Connect |
-| Provenance événements et écritures financières canoniques | Monarque Connect |
+| Comptes, sessions, authentification locale | ShuleOps |
+| Organization, Establishment, SchoolUnit | ShuleOps |
+| Rôles, permissions, affiliations | ShuleOps |
+| Élèves, responsables, admissions, inscriptions | ShuleOps |
+| Programmes, cours, présence, notes, bulletins | ShuleOps |
+| Frais scolaires, encaissements et rapprochement | School Finance ShuleOps |
+| Plans, abonnements et facturation ShuleOps | SaaS Billing ShuleOps |
+| Documents scolaires et audit | ShuleOps |
 
-## Scopes et identité
+## Contrat d'intégration future
 
-- Le client ne choisit jamais son rôle, tenant, produit ou établissement comme preuve d'autorisation.
-- `organizationId` et `establishmentId` doivent être résolus et contrôlés par le serveur.
-- `productCode = SHULEOPS` n'existe pas encore dans le registre observé du Core; aucune permission ShuleOps n'est donc disponible par ce seul document.
-- Staff : membership valide + entitlements + rôle scolaire + affectation à la ressource.
-- Élève : `studentId` distinct de `User.id`; compte de connexion facultatif.
-- Responsable : liaison à l'élève avec preuves, statut, révocation et audit; pas de rapprochement automatique par adresse email.
-- Identité de service : à concevoir et tester (authentification du consommateur, délégation limitée, vérification de l'acteur, anti-rejeu, rotation secrets et droits minimaux).
+Tout adaptateur futur doit documenter :
+- objectif et propriétaire de la donnée ;
+- autorité source et destination ;
+- OpenAPI/schema versionné ;
+- authentification, audience, scopes et révocation ;
+- timeout, retry, idempotence et corrélation ;
+- comportement en panne et mode dégradé ;
+- minimisation et classification des données ;
+- compatibilité et tests contractuels ;
+- conditions de sortie et de suppression.
 
-## Contrats techniques
+Une intégration ne transfère jamais la propriété d'un domaine par simple commodité technique.
 
-1. L'OpenAPI du Core est la référence des capacités **actuellement** exposées, pas des APIs imaginées par ShuleOps.
-2. Toute façade scolaire suit un OpenAPI versionné autonome; pour chaque opération Core consommée, consigner URL de source, SHA, schéma d'entrée/sortie et capacités exigées.
-3. Ne jamais réécrire les migrations publiées du Core, ni partager directement ses tables ou ses identifiants privés au-delà des contrats.
-4. Les workflows multi-services appliquent idempotence + corrélation + retry borné + événements durables + compensation/réconciliation. L'état « payé » exige une écriture canoniquement vérifiée, pas un callback non authentifié.
-5. Les factures SaaS des écoles clientes et les frais scolaires des familles sont deux domaines distincts.
-6. Les opérations bloquées par les contrats Core manquants restent `BLOCKED_CORE_CONTRACT`, sans endpoints fictifs.
+## Périmètre interdit
 
-## Preuves minimales avant intégration
-- École A et B, établissement A1/A2, comptes staff autorisés/non autorisés, produits Connect et ShuleOps.
-- Tests de refus inter-organisation, inter-établissement, inter-produit, élève non lié et enseignant non affecté.
-- Suspension d'un seul produit n'ouvre ni ne désactive les autres de manière implicite.
-- 2 appels concurrents et 2 retries d'une même facture = 1 écriture canonique, audit et résultat reproductible.
-- Révocation d'une délégation effective dès la requête suivante.
+Cette documentation n'autorise aucune modification du dépôt Monarque Connect, aucun appel runtime implicite et aucune dépendance à une fonctionnalité non vérifiée. Les anciennes demandes de changement restent historiques et ne sont pas un backlog autorisé.
 
-Sources : [C2 Identity](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/119_C2_IDENTITY_TENANCY_CONTRACT.md), [contrats interproduits](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/106_SHARED_PRODUCT_CONTRACTS.md), [C8 handoff](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/150_C8_BACKEND_TO_FRONTEND_PILOT_HANDOFF.md).
+Voir [ADR-003](ADR-003-AUTONOMOUS-MODULAR-ARCHITECTURE.md) et [ADR-006](ADR-006-IDENTITY-AND-AUTHORIZATION.md).

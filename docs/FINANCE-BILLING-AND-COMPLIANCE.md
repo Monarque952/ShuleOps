@@ -1,48 +1,45 @@
-# Frais scolaires, devises, facturation et abonnement SaaS
+# Finance scolaire, SaaS Billing, devises et conformité
 
-**Statut : cadrage; pas d'intégration de paiement ou de nouvelle facturation livrée dans ShuleOps.**
+**Statut : cadrage ; aucun paiement réel ou moteur financier n'est déclaré livré.**  
+**Référence :** [ADR-008](ADR-008-FINANCE-AND-IDEMPOTENCY.md).
 
 ## Séparation impérative
 
-**Finance d'établissement (B2C)** : une école facture des frais à un parent/étudiant; ShuleOps définit ce qui est dû (année, niveau, catégorie, bourse, échéance, remise, exigibilité). **Monarque Connect** est source de vérité pour factures, paiements constatés, caisse, reçus, crédits et remboursements dès qu'un contrat d'intégration autorisé le permet.
+ShuleOps est autonome et possède deux domaines financiers distincts :
 
-**Billing SaaS (B2B)** : une organisation paie **ShuleOps** par abonnement annuel; exclusivement motorisé par le Billing/Subscriptions/Entitlements produit du Core. Jamais une facture de scolarité ne sert à payer l'abonnement SaaS.
+- **School Finance** : définition des frais dus, échéanciers, remises, bourses, créances, allocations, paiements, reçus, crédits, remboursements et rapprochement propres à chaque établissement.
+- **SaaS Billing** : plans, essais, abonnements, factures, paiements, renouvellements, suspension et résiliation du produit ShuleOps.
 
-## Règles scolaires cibles
+Aucun paiement de frais scolaires ne règle l'abonnement SaaS. Aucun agrégat, journal ou solde n'est partagé entre les deux domaines.
 
-- Définition des postes de frais par établissement/année/cycle/classe/activité, avec date, grille et politique versionnées; vérifier les frais autorisés par statut/autorité, sans préremplir des frais illégaux.
-- Échéances, paiement partiel, crédit/excédent, remise, fratrie, bourse, exemption, arriérés, pénalité **seulement si permise et configurée**, engagements, relances respectueuses et litiges.
-- Affectation d'un paiement au bon élève/débiteur/frais, y compris un parent payant pour plusieurs enfants; éviter les fusions de factures trans-tenant.
-- Clôture, rapprochement et remboursements : tout état financier s'appuie sur le ledger Core; documents académiques ne portent pas de faux statut « payé ».
-- Aucun blocage académique automatique pour impayés avant validation des règles légales et décision administrative explicite.
+## Invariants techniques
 
-## RDC — point normatif sensible
+- Montants en unités mineures entières, devise explicite ; aucun float binaire.
+- Écritures confirmées immuables ; correction par contre-écriture liée.
+- Clé d'idempotence et empreinte de requête pour encaissements, remboursements et callbacks.
+- Même clé + même payload = résultat initial ; même clé + payload différent = rejet.
+- Transactions et contrôles de concurrence empêchent double débit ou solde incohérent.
+- Paiement externe en attente jusqu'à vérification serveur authentifiée.
+- Reçu et statut payé uniquement après écriture confirmée.
+- Rapprochement explicite ; écarts visibles.
+- Aucun blocage académique automatique pour impayé sans décision et validation réglementaire.
 
-La [Réglementation du change BCC publiée au Journal officiel du 28 mars 2014](https://www.bcc.cd/sites/default/files/pdffiles/reglementation_du_change_en_republique_democratique_du_congo.pdf), notamment son article 6, prévoit des règles particulières pour les **frais scolaires et académiques entre résidents**, fixés/payés en monnaie nationale selon ce texte. Une [communication provinciale relayée par l'ACP le 17/11/2025](https://acp.cd/province/maniema-rappel-au-respect-du-taux-de-change-officiel-pour-les-frais-scolaires/) rappelle l'usage du taux BCC dans la conversion de ces frais. **Application exacte 2026–2027, exceptions et éventuels textes ultérieurs : revue juridique/réglementaire à effectuer avant mise en service des règlements réels.**
+## RDC — change, frais et fiscalité
 
-Décision de conception : ShuleOps gère deux monnaies USD/CDF et peut stocker une **politique de taux par école**, mais **pas de taux arbitraire contraire aux normes applicables**. Une configuration doit contenir source BCC/autorité, nature du taux, valeur, date/heure, période de validité, opérateur, justification et preuve documentaire; un changement ne recalcule jamais rétroactivement une facture/payement déjà confirmé. Le Core doit faire l'évaluation monétaire et conserver le snapshot exact. Selon contexte réglementaire, afficher l'équivalent USD peut être distinct de l'autorisation de libeller/encaisser une dette scolaire en USD.
+La réglementation BCC sur le change et les règles applicables aux frais scolaires doivent être revérifiées avant toute mise en production. Le schéma peut gérer CDF et USD, mais cela ne vaut pas autorisation de facturer ou encaisser dans les deux devises. Chaque taux conserve source, date, validité, opérateur et preuve ; aucune opération confirmée n'est recalculée rétroactivement.
+
+Les taxes, frais, pénalités, taux, règles de remboursement et obligations fiscales restent inactifs tant que leur source officielle, leur champ d'application et leur version n'ont pas été vérifiés par une revue compétente. La présence d'une référence dans ce dépôt n'est pas un avis juridique.
 
 ## Moyens de paiement
 
-Abstraction Core `PaymentMethod/Provider` pour CASH, virement et dépôt bancaire, autres moyens manuels vérifiés, puis Mobile Money et PSP lorsque l'intégration homologuée/contractuelle sera disponible. Un établissement active seulement des méthodes autorisées **et techniquement vérifiées**. Aucun affichage « paiement réussi » fondé sur une réponse cliente non vérifiée. Certaines méthodes nécessiteront rapprochement humain jusqu'à livraison du provider.
+Cash, virement, dépôt et autres méthodes manuelles peuvent être modélisés, mais un règlement manuel doit être vérifié et rapproché par un rôle autorisé. Mobile Money et PSP restent des adaptateurs optionnels, non opérationnels avant tests sandbox/live autorisés, signatures, retries, rapprochement et remboursement.
 
-La prise en charge de tous les moyens par le **schéma de données** ne signifie pas qu'ils seront tous opérationnels au lancement.
+## SaaS Billing
 
-## Abonnement ShuleOps : décision commerciale
+Aucun tarif chiffré n'est fixé ici. Le pilote gratuit, la conversion commerciale, le renouvellement et la résiliation doivent être des états distincts avec consentement explicite. La garantie de remboursement n'est pas affichée avant validation contractuelle, juridique et technique.
 
-- Périodicité **annuelle uniquement**, tarifs/chiffres non fixés.
-- **Pilote de 90 jours gratuits** pour les établissements sélectionnés, sans paiement, sans conversion automatique non consentie.
-- **Offre commerciale ultérieure : remboursement intégral dans les 30 jours après le premier règlement annuel**, en cas d'insatisfaction selon conditions à établir par politique contractuelle versionnée.
-- La garantie de 30 jours ne doit pas « consommer » les 90 jours du pilote : événements et droits séparés.
-- Core Billing doit savoir représenter période, entitlements, plan, début, expiration, essai, première facture annuelle, demande de remboursement, approbation, remboursement provider, annulation et droits après remboursement.
-- Remboursement effectif, frais de paiement, fraude, taxes, modalités de retrait, équivalence monnaie et preuve de restitution : à valider avant affichage public. Ne pas ajouter un bouton « remboursement automatique » si l'adaptateur Core n'existe pas.
+## Références
 
-## État actuel du Core
-
-`PaymentService` accepte des `PaymentRecord` partiels sur Invoice émise et leurs reversals; les remboursements PSP live, les flux scolaires et les offres annuelles ShuleOps ne sont pas déclarés livrés. Le pilote Connect déployé le 18/11/2026 désactive explicitement le Billing commercial avec `PILOT_FREE_MODE`.
-
-Sources : [payment.service.ts](https://github.com/jupi-z/Monarque-Connect/blob/main/src/sales/payment.service.ts), [billing-lifecycle.service.ts](https://github.com/jupi-z/Monarque-Connect/blob/main/src/billing/billing-lifecycle.service.ts), [pilote C9](https://github.com/jupi-z/Monarque-Connect/blob/main/Docs/152_C9_PILOT_DEPLOYMENT_EVIDENCE.md).
-
-## Tests de recette
-
-Un enfant avec deux responsables; parent payeur de deux enfants; remise datée; facture partiellement réglée; deux virements rapprochés, remboursement; avance; dette antérieure; taux modifié après émission; transaction en USD refusée si non permise; retry 20 fois d'un même encaissement => une écriture; facturation SaaS pilot distincte de l'encaissement scolaire.
+- [BCC — Réglementation du change en RDC](https://www.bcc.cd/sites/default/files/pdffiles/reglementation_du_change_en_republique_democratique_du_congo.pdf)
+- [OWASP — Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html)
+- [Registre de recherche et validation](RESEARCH-AND-VALIDATION-REGISTER.md)

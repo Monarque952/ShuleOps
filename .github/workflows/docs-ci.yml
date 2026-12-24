@@ -2,9 +2,8 @@ name: ShuleOps Documentation CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -14,25 +13,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check initial docs and basic invariants
+      - name: Check required architecture documents
         shell: bash
         run: |
           set -euo pipefail
-          for f in README.md AGENTS.md CONTRIBUTING.md LICENSE NOTICE docs/ADR-001-ARCHITECTURE.md docs/SCOPE-MVP.md docs/INTEGRATION-CORE.md docs/SECURITY-PRIVACY.md docs/ROADMAP.md docs/RELEASE-GATES.md; do
+          for f in README.md AGENTS.md CONTRIBUTING.md LICENSE NOTICE docs/ARCHITECTURE.md docs/MODULE-CATALOG.md docs/ADR-003-AUTONOMOUS-MODULAR-ARCHITECTURE.md docs/ADR-004-MODULE-BOUNDARIES-AND-CONTRACTS.md docs/ADR-005-MULTITENANCY-AND-DATA-ISOLATION.md docs/ADR-006-IDENTITY-AND-AUTHORIZATION.md docs/ADR-007-DOMAIN-EVENTS-OUTBOX-AND-JOBS.md docs/ADR-008-FINANCE-AND-IDEMPOTENCY.md docs/ADR-009-OFFLINE-SYNCHRONIZATION.md docs/ADR-010-SECURITY-PRIVACY-AND-AUDIT.md docs/ADR-011-OPERATIONS-AND-RELIABILITY.md docs/RELEASE-GATES.md; do
             test -s "$f"
           done
+      - name: Check text integrity and internal Markdown links
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          import re
           root = Path('.')
-          for p in root.rglob('*'):
-              if not p.is_file() or '.git' in p.parts:
+          markdown = list(root.rglob('*.md'))
+          errors = []
+          for path in root.rglob('*'):
+              if not path.is_file() or '.git' in path.parts:
                   continue
-              if p.suffix not in {'.md', '.yml', '.yaml', '.csv', '.json'} and p.name not in {'LICENSE', 'NOTICE', 'AGENTS.md', '.editorconfig', '.gitignore'}:
-                  continue
-              text = p.read_text(encoding='utf-8')
-              assert '\x00' not in text, f'NUL byte in {p}'
+              if path.suffix in {'.md', '.yml', '.yaml', '.csv', '.json'} or path.name in {'LICENSE', 'NOTICE', 'AGENTS.md', '.editorconfig', '.gitignore'}:
+                  content = path.read_text(encoding='utf-8')
+                  if '\x00' in content:
+                      errors.append(f'NUL byte in {path}')
+          for path in markdown:
+              content = path.read_text(encoding='utf-8')
+              for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)', content):
+                  target = target.strip().split()[0].split('#', 1)[0]
+                  if not target or target.startswith(('https://', 'http://', 'mailto:', 'tel:')):
+                      continue
+                  candidate = (path.parent / target).resolve()
+                  if not candidate.exists():
+                      errors.append(f'Broken local link in {path}: {target}')
+          if errors:
+              raise SystemExit('\n'.join(errors))
           readme = Path('README.md').read_text(encoding='utf-8')
-          assert 'Monarque Connect' in readme
-          assert 'aucun module scolaire' in readme
-          print('ShuleOps documentation checks passed.')
+          assert 'monolithe modulaire autonome' in readme.lower()
+          assert 'aucun module scolaire fonctionnel' in readme.lower()
+          print(f'Documentation checks passed for {len(markdown)} Markdown files.')
           PY

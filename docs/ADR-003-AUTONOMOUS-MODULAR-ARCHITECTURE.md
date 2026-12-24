@@ -20,7 +20,7 @@ Le déploiement initial est un **monolithe modulaire** :
 
 ## Stratégie de données
 
-Chaque module **n'a pas sa propre base physique au départ**. Tous les modules utilisent une base PostgreSQL commune, mais avec une séparation logique stricte :
+Chaque module n'a pas sa propre base physique au départ. Tous les modules utilisent une base PostgreSQL commune, avec séparation logique stricte :
 
 - tables et migrations organisées par module ;
 - domaine propriétaire clairement défini ;
@@ -34,47 +34,19 @@ Le stockage des documents et fichiers est séparé de PostgreSQL dans un stockag
 
 ## Activation progressive
 
-Un établissement peut utiliser ShuleOps avant la fin du produit complet. Chaque module livré doit inclure :
+Un établissement peut utiliser ShuleOps avant la fin du produit complet. Chaque module livré doit inclure règles métier, API, interface, permissions, migrations, audit, tests, documentation, critères de recette et activation/désactivation par établissement.
 
-- règles métier ;
-- API ;
-- interface ;
-- permissions ;
-- migrations ;
-- audit ;
-- tests ;
-- documentation ;
-- critères de recette ;
-- activation et désactivation par établissement.
-
-Un module désactivé ne doit exposer ni ses écrans ni ses routes métier.
+Un module désactivé ne doit exposer ni ses écrans ni ses routes métier. Les jobs et événements doivent également respecter son état.
 
 ## Raisons
 
-Cette décision permet :
-
-- un déploiement simple ;
-- des transactions locales fiables ;
-- une maintenance adaptée à la phase initiale ;
-- une commercialisation progressive ;
-- des retours d'établissements réels ;
-- une réduction de la complexité opérationnelle ;
-- une extraction future fondée sur des mesures réelles.
+Cette décision permet un déploiement simple, des transactions locales fiables, une maintenance adaptée à la phase initiale, une commercialisation progressive, des retours d'établissements réels, une réduction de la complexité opérationnelle et une extraction future fondée sur des mesures réelles.
 
 Créer une base physique par module maintenant introduirait trop tôt la complexité des transactions distribuées, de la synchronisation, des sauvegardes multiples et de la réconciliation.
 
 ## Évolution future
 
-Une extraction vers une base dédiée et éventuellement un microservice pourra être décidée uniquement après preuves concernant :
-
-- la charge réelle ;
-- les besoins de disponibilité ;
-- les limites de montée en charge ;
-- l'indépendance du module ;
-- le coût opérationnel ;
-- la capacité à maintenir des contrats versionnés.
-
-Les candidats possibles sont les notifications, les documents, les paiements, la recherche et le reporting.
+Une extraction vers une base dédiée et éventuellement un microservice pourra être décidée uniquement après preuves concernant la charge réelle, les besoins de disponibilité, les limites de montée en charge, l'indépendance du module, le coût opérationnel et la capacité à maintenir des contrats versionnés.
 
 ## Conséquences obligatoires
 
@@ -83,3 +55,8 @@ Les candidats possibles sont les notifications, les documents, les paiements, la
 - Ne pas créer de service d'authentification externe dépendant d'un autre produit.
 - Ne pas créer de microservice avant un ADR spécifique fondé sur des mesures.
 - Préserver les frontières de modules dès la première ligne de code.
+- Les modules sont fonctionnellement exploitables séparément, mais ne sont pas indépendamment déployables dans la topologie initiale.
+
+## Décisions complémentaires
+
+Les ADR-004 à ADR-011 détaillent les contraintes nécessaires à l'application de cette décision : frontières et contrats, tenancy, identité, événements, finance, offline, sécurité et exploitation. Leur ordre de lecture et leur statut sont maintenus dans [ADR-INDEX.md](ADR-INDEX.md).

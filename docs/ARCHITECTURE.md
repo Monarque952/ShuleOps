@@ -1,107 +1,162 @@
 # Architecture complète — ShuleOps O.R.I.E.N.
 
-**Architecture cible : monolithe modulaire autonome.** Chaque module livré doit être exploitable indépendamment.
+**Architecture retenue : monolithe modulaire autonome.**  
+**État au 24/12/2026 : cadrage documentaire ; aucun backend scolaire fonctionnel n'est déclaré livré.**
 
-## Vue globale
+## 1. Décision et périmètre
 
-```mermaid
-flowchart TB
-    U["Utilisateurs"] --> I["Web, mobile, site public, API"]
-    I --> A["CDN, gateway, authentification, autorisation"]
-    A --> M["Monolithe modulaire ShuleOps"]
-    M --> F["Fondations : identité, tenancy, permissions, audit, documents, notifications"]
-    M --> S["Administration : écoles, années, programmes, niveaux, classes, personnel"]
-    M --> L["Dossiers : personnes, élèves, responsables, inscriptions, transferts"]
-    M --> P["Pédagogie : cours, évaluations, résultats, bulletins, certificats"]
-    M --> V["Vie scolaire : horaires, présences, retards, discipline, communication"]
-    M --> AD["Admissions : candidatures, sélection, décisions, préinscription"]
-    M --> FI["Finance autonome : frais, paiements, reçus, dettes, remboursements"]
-    M --> UN["Université : facultés, parcours, UE, EC, crédits, jurys"]
-    M --> PL["Plateforme : API, événements, jobs, recherche, imports, exports, offline"]
-    M --> D["PostgreSQL, Redis, outbox, stockage objet, index"]
-    M --> X["Paiements, email, SMS, WhatsApp et OCR optionnels"]
-    D --> B["Sauvegardes chiffrées"]
-    M --> O["Monitoring, logs, sécurité, confidentialité"]
-```
+ShuleOps est autonome : une application backend, une base PostgreSQL initiale, ses comptes/sessions, son contrôle d'accès, ses données métier, sa finance scolaire et son SaaS Billing. Monarque Connect n'est ni une dépendance runtime ni une autorité nécessaire au fonctionnement du produit. Une fédération ou intégration future est optionnelle et ne peut remplacer les capacités locales obligatoires.
 
-## Modules
+Le mode de déploiement initial est un monolithe modulaire. Les modules sont fonctionnellement séparés, testables et activables par établissement, mais ne sont pas présentés comme indépendamment déployables.
 
-| Domaine | Couverture |
-|---|---|
-| Fondations | comptes, authentification, organisations, établissements, rôles, permissions, activation, audit, workflows, documents, notifications |
-| Administration | campus, unités scolaires, années, calendriers, programmes, niveaux, filières, classes, personnel, salles, ressources |
-| Dossiers | personnes, élèves, étudiants, responsables, liens familiaux, inscriptions, transferts, historique |
-| Admissions | candidatures, sélection, listes d'attente, décisions, préinscription |
-| Vie scolaire | emplois du temps, présences, retards, discipline, communication, activités |
-| Pédagogie | cours, devoirs, évaluations, barèmes, compétences, résultats, bulletins, conseils, certificats |
-| Finance | frais, échéanciers, paiements, reçus, remises, bourses, dettes, remboursements, rapprochement |
-| Université | facultés, départements, parcours, UE, EC, crédits, semestres, rattrapages, stages, mémoires, jurys |
-| Plateforme | API, événements, tâches, recherche, imports, exports, reporting, i18n, offline contrôlé |
-| Espaces | direction, secrétariat, enseignant, parent, élève/étudiant, comptabilité |
+Décisions détaillées : ADR-003 à ADR-011.
 
-## Activation par établissement
+## 2. Vue logique
 
-```mermaid
-flowchart TD
-    O["Établissement"] --> F["Formule / abonnement"]
-    F --> M["Modules activés"]
-    M --> P["Permissions"]
-    P --> UI["Fonctions visibles"]
-    P --> API["Routes accessibles"]
-    API --> S["Données limitées au tenant"]
-```
+- Clients : web responsive, applications mobiles futures, site public d'établissement et API.
+- Edge : CDN/WAF si disponible, reverse proxy, TLS, limitation de débit.
+- Application : API NestJS organisée par modules métier.
+- Processus : serveur HTTP, workers et tâches planifiées issus du même code et des mêmes contrats.
+- Données : PostgreSQL partagé, Redis/cache facultatif, outbox, stockage objet privé, index de recherche éventuel.
+- Externes : email, SMS, WhatsApp, OCR, banques et PSP via adaptateurs optionnels.
 
-États : `COMING_SOON`, `AVAILABLE`, `TRIAL`, `ACTIVE`, `SUSPENDED`, `DISABLED`.
+Une panne d'un fournisseur optionnel ne doit pas rendre indisponible un parcours métier qui ne dépend pas de lui. Aucun paiement n'est confirmé par une réponse client.
 
-## Structure interne de chaque module
+## 3. Frontières des modules
 
-```mermaid
-flowchart TB
-    M["Module"] --> D["Domaine : règles métier"]
-    M --> A["Application : cas d usage"]
-    M --> I["Infrastructure : base et services"]
-    M --> P["Présentation : API et interface"]
-    M --> T["Tests et gate de disponibilité"]
-```
+Chaque module possède son domaine, cas d'usage, interfaces publiques, persistence, migrations, permissions, événements, tests et documentation. Les autres modules ne consultent ni ses repositories privés ni ses tables directement. Les dépendances sont déclarées et vérifiées par tests d'architecture.
 
-Les modules ne partagent pas leurs repositories privés. Ils communiquent par services publics, commandes, requêtes et événements internes.
+Voir [MODULE-CATALOG.md](MODULE-CATALOG.md) et [ADR-004](ADR-004-MODULE-BOUNDARIES-AND-CONTRACTS.md).
 
-## Données et frontières
+### Organisation interne
 
-- PostgreSQL unique au départ, avec migrations et tables organisées par module.
-- Isolation par `organizationId`, `establishmentId`, `schoolUnitId` et contexte académique.
-- Documents dans un stockage objet séparé.
-- `outbox_events` pour les événements fiables.
-- Redis et workers pour cache et traitements asynchrones.
-- Finance scolaire et facturation SaaS restent deux domaines séparés.
-- Aucun module ne devient propriétaire des tables internes d un autre module.
+Chaque module adopte une séparation pragmatique :
+- domain : invariants, entités et règles métier ;
+- application : cas d'usage, orchestration et ports ;
+- infrastructure : Prisma, PostgreSQL, fournisseurs et adaptateurs ;
+- presentation : contrôleurs, DTO, validation et contrats API ;
+- tests : unitaires, intégration, contrat et end-to-end.
 
-## Livraison progressive
+Ne pas imposer une couche vide lorsqu'elle n'apporte aucune valeur. Les modèles Prisma ne sont pas des contrats publics.
 
-```mermaid
-flowchart LR
-    S0["Fondations"] --> V1["Scolarité essentielle"]
-    V1 --> V2["Admissions et documents"]
-    V2 --> V3["Finance scolaire"]
-    V3 --> V4["Portails utilisateurs"]
-    V4 --> V5["Université"]
-    V5 --> V6["Mobile et offline avancé"]
-```
+## 4. Tenancy et sécurité des données
 
-Chaque version possède son interface, ses règles, ses permissions, ses migrations, ses tests, son audit et sa recette métier.
+Hiérarchie : Organization → Establishment → SchoolUnit → AcademicPeriod → ressource. Chaque table est classée selon son périmètre. Le serveur résout le contexte et vérifie tenant, établissement, unité, affiliation, permission et relation à la ressource.
 
-## Structure de code
+PostgreSQL RLS est une défense supplémentaire envisagée pour les tables tenant-scoped, à condition de prouver son intégration avec Prisma et le pool de connexions. Le rôle runtime ne doit pas être superuser, propriétaire des tables ni BYPASSRLS. Le contexte tenant doit être transactionnel et fail-closed.
 
-```text
-src/
-├── core/ identity/ tenancy/ permissions/ entitlements/ audit/ workflows/
-├── modules/ administration/ learners/ admissions/ enrollment/ staff/
-│   academic/ attendance/ assessments/ report-cards/ university/
-│   school-finance/ communication/ reporting/ imports/ exports/
-├── platform/ api/ events/ jobs/ search/ offline/ storage/
-└── infrastructure/ database/ cache/ queues/ payments/ messaging/ monitoring/
-```
+Voir [ADR-005](ADR-005-MULTITENANCY-AND-DATA-ISOLATION.md).
 
-## Évolution
+## 5. Identité et autorisation
 
-Le monolithe est le mode de déploiement initial. Une extraction en microservice sera envisagée seulement après des mesures réelles de charge, de disponibilité, de complexité et d indépendance.
+UserAccount, Person et AcademicAffiliation sont des concepts distincts. Un élève ou responsable peut exister sans compte. Le contrôle d'accès est RBAC + ABAC, vérifié côté serveur sur chaque opération. La fédération OIDC est une option, jamais une condition de fonctionnement.
+
+Voir [ADR-006](ADR-006-IDENTITY-AND-AUTHORIZATION.md) et [PERMISSIONS-AND-WORKFLOWS.md](PERMISSIONS-AND-WORKFLOWS.md).
+
+## 6. Données et intégrité
+
+- Une base PostgreSQL au départ, séparation logique par module.
+- Contraintes relationnelles et index adaptés au tenant.
+- Migrations détenues par le module propriétaire.
+- Transactions locales pour invariants cohérents.
+- Outbox transactionnelle pour les événements durables.
+- Documents binaires en stockage objet privé, jamais dans les tables métier.
+- Audit append-only pour mutations sensibles.
+- Sauvegardes chiffrées et restauration testée.
+
+Aucune base physique par module ou microservice sans ADR spécifique et preuves opérationnelles.
+
+## 7. Événements et tâches
+
+La modification métier et l'événement outbox sont écrits dans la même transaction. La livraison est at-least-once ; les consommateurs dédupliquent par eventId et sont idempotents. Les retries sont bornés et les échecs persistants sont visibles et opérables.
+
+Voir [ADR-007](ADR-007-DOMAIN-EVENTS-OUTBOX-AND-JOBS.md).
+
+## 8. Domaines métier
+
+Fondations : identité, sessions, organisations, tenancy, accès, entitlements, audit, documents, notifications et workflows.
+
+Éducation : administration, programmes, personnes/apprenants, responsables, admissions, inscriptions, personnel, affectations, emplois du temps, présences, enseignement, évaluations, résultats, dossiers académiques et université.
+
+Commerce du produit : School Finance et SaaS Billing, séparés en domaines indépendants.
+
+Plateforme : API, événements, jobs, imports/exports, reporting, recherche, i18n et offline contrôlé.
+
+## 9. Activation par établissement
+
+Le droit effectif d'utiliser un module est la conjonction de :
+- état de l'organisation et de l'établissement ;
+- état du produit/abonnement ;
+- entitlement du module ;
+- activation de l'établissement ;
+- permission de l'utilisateur ;
+- contexte et affectation valides.
+
+États de module suggérés : COMING_SOON, AVAILABLE, TRIAL, ACTIVE, SUSPENDED, DISABLED. Les états sont définis côté serveur. Un module désactivé ne doit exposer ni route métier ni écran, et les jobs doivent également refuser les opérations.
+
+## 10. Finance
+
+School Finance et SaaS Billing ne partagent pas leurs agrégats métier. Les montants sont exacts, les écritures confirmées immuables, les commandes idempotentes et les paiements externes vérifiés côté serveur. Les règles de change, taxes, facturation, conservation et conformité restent soumises à revue juridique et comptable locale.
+
+Voir [ADR-008](ADR-008-FINANCE-AND-IDEMPOTENCY.md).
+
+## 11. Offline
+
+La V1 offline est bornée aux brouillons et saisies non publiées. Pas de confirmation financière ni de publication officielle hors ligne. La synchronisation utilise expectedVersion, idempotence, validation serveur et résolution explicite des conflits. Pas de last-write-wins global.
+
+Voir [ADR-009](ADR-009-OFFLINE-SYNCHRONIZATION.md).
+
+## 12. Confidentialité et opérations
+
+Données classées, minimisation, accès tracés, documents privés, QR opaques, politiques de conservation validées juridiquement. Environnements séparés, secrets gérés hors dépôt, métriques, logs sans PII inutile, sauvegardes hors hôte, exercices de restauration et runbooks.
+
+Voir ADR-010 et ADR-011.
+
+## 13. Structure cible
+
+La structure exacte sera ajustée au premier commit applicatif, mais doit préserver les frontières :
+
+    src/
+      core/                 # primitives techniques non métier
+      modules/
+        identity/
+        organizations/
+        access-control/
+        entitlements/
+        school-administration/
+        programs/
+        people/
+        guardians/
+        admissions/
+        enrollment/
+        staff/
+        timetable/
+        attendance/
+        teaching/
+        assessment/
+        academic-records/
+        university/
+        school-finance/
+        saas-billing/
+        communication/
+        reporting/
+        imports/
+        exports/
+      platform/
+        api/
+        events/
+        jobs/
+        storage/
+        observability/
+      infrastructure/
+        database/
+        cache/
+        messaging/
+        payments/
+      test/
+
+Cette structure est une cible ; elle ne doit pas être créée vide sans cas d'usage.
+
+## 14. Livraison
+
+Fondations et sécurité avant données réelles ; première tranche scolaire avant extension complète ; chaque module possède une gate. Les étapes, preuves et critères de sortie figurent dans [EXECUTION-PLAN-AND-QUALITY-GATES.md](EXECUTION-PLAN-AND-QUALITY-GATES.md) et [RELEASE-GATES.md](RELEASE-GATES.md).
