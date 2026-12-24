@@ -1,7 +1,9 @@
 # Catalogue des modules et responsabilités
 
 **Statut : cible architecturale ; aucun module métier n'est déclaré implémenté.**  
-Ce catalogue complète l'ADR-004. Il attribue la responsabilité des données et règles sans figer prématurément chaque table.
+Ce catalogue attribue la responsabilité des données et règles sans figer prématurément chaque table.
+
+**Pilotage du développement :** suivre impérativement [la feuille de route séquentielle](IMPLEMENTATION-ROADMAP.md) et le [playbook universel](DEVELOPMENT-PLAYBOOK.md). Le catalogue décrit les responsabilités ; il ne permet pas de démarrer plusieurs modules simultanément.
 
 ## Fondations
 
