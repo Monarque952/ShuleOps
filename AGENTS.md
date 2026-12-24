@@ -1,26 +1,56 @@
 # Instructions pour Codex et les contributeurs automatiques
 
-## Périmètre autorisé
-- **Modifier uniquement ce dépôt ShuleOps** lorsque la tâche concerne ShuleOps, sauf autorisation nouvelle, explicite et spécifique pour un autre dépôt.
-- **NE PAS modifier `jupi-z/Monarque-Connect`** : accès strictement lecture seule pour audit et consommation de contrats. Ne pas y ouvrir de PR, issue, commit, migration ni effectuer de mutation.
-- Ameno-IP-Vault est le registre des notices; ne pas y modifier les droits d'autres projets sous prétexte d'une tâche scolaire.
-- Ne jamais copier les sources, schémas, services NestJS ou migrations du Core dans ShuleOps; ne jamais créer de ledger concurrent pour les factures, paiements et mouvements de caisse.
+## Périmètre
+
+- Modifier uniquement ce dépôt pour les tâches ShuleOps.
+- Ne pas modifier Monarque Connect ni aucun autre dépôt.
+- ShuleOps est autonome ; ne pas copier code, schéma, migration ou service d'un autre produit.
+- Lire README.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-PLAYBOOK.md, docs/IMPLEMENTATION-ROADMAP.md, docs/MODULE-CATALOG.md, ADR-003 à ADR-011 et le document métier concerné avant toute modification structurelle.
+
+## Architecture obligatoire
+
+- Déploiement initial : monolithe modulaire ; PostgreSQL partagé.
+- Chaque module possède ses règles, données, migrations, interfaces publiques et tests.
+- Aucun accès direct aux repositories ou tables privés d'un autre module.
+- Les dépendances inter-modules sont déclarées et testées.
+- L'accès tenant est fail-closed ; le client ne choisit pas son tenant comme preuve.
+- RLS est une défense supplémentaire si son intégration au pool/ORM est testée.
+- Stockage objet privé pour documents ; pas de binaire documentaire dans les tables métier.
+- Outbox transactionnelle, consommateurs idempotents et retries bornés.
+- Pas de microservice ou base dédiée sans ADR et preuves techniques.
+- Modules activables côté serveur par établissement ; routes, écrans et jobs doivent tous respecter l'état.
+
+## API-first et séquencement obligatoire
+
+- OpenAPI est le contrat de référence des API HTTP ; il est conçu et relu avant le backend.
+- Toute capacité métier doit être utilisable sans frontend.
+- Le frontend consomme les API publiques ; aucune règle métier ou autorisation ne repose uniquement sur le client.
+- Un seul module métier est en cours à la fois.
+- Ne pas commencer le module suivant tant que le module courant n'est pas ACCEPTED backend ET frontend.
+- Suivre toutes les gates du DEVELOPMENT-PLAYBOOK.md ; aucune étape ne peut être sautée.
+- Les travaux transversaux autorisés ne doivent pas masquer un module incomplet ni contourner les gates.
+- Toute tâche doit annoncer le module, le périmètre V1, les critères d'acceptation et les dépendances avant de coder.
+
+## Sécurité et données
+
+- Vérifier côté serveur tenant, établissement, unité, affiliation, rôle, permission et relation à la ressource.
+- UserAccount, Person et LearnerIdentity sont distincts ; un élève peut exister sans compte.
+- Versionner et auditer notes, bulletins, décisions, inscriptions, documents officiels et mutations financières.
+- Pas de données réelles d'élève, secrets, tokens ou pièces d'identité dans Git, tests, logs, tickets ou outils externes non approuvés.
+- Pas de paiement confirmé sans vérification serveur ; aucune écriture monétaire en float.
+- Pas de mutation financière, publication officielle ou changement de permission offline.
+- Toute règle légale ou fiscale non vérifiée reste inactive.
 
 ## Avant de coder
-1. Lire `README.md`, `docs/PRODUCT_REQUIREMENTS_V1.md`, `docs/ADR-002-EDUCATION-DOMAIN-AND-TENANCY.md`, `docs/CORE-CHANGE-REQUESTS-READ-ONLY.md`, `docs/IDENTITY-ROLE-LEARNER-RECORD.md`, `docs/ACADEMIC-DOMAIN-AND-POLICIES.md`, `docs/FINANCE-BILLING-AND-COMPLIANCE.md`, `docs/EXECUTION-PLAN-AND-QUALITY-GATES.md`, `docs/RESEARCH-AND-VALIDATION-REGISTER.md` et `docs/RELEASE-GATES.md`.
-2. Vérifier les contrats effectivement disponibles du Core en lecture seule; conserver URL, version et SHA de provenance, distinguer `LIVRÉ`, `PROPOSÉ`, `BLOQUÉ`, `TESTÉ`.
-3. Avant tout changement structurel, proposer un ADR avec alternatives, frontières de données, autorisations, tests et compatibilité.
-4. Aucune supposition concernant les endpoints, les prix, le système d'identité parent/élève, l'existence de `SHULEOPS` dans le catalogue Core, ni la disponibilité de PSP/IA/fiscalisation.
 
-## Invariants de sécurité
-- `organizationId`, `establishmentId`, `productCode`, affectations académiques et liens responsable-élève sont contrôlés côté serveur.
-- `studentId` n'est pas `User.id`; une personne peut exister sans compte.
-- Privilèges scolaires explicites : ne pas mapper automatiquement les rôles enseignants, directeurs, parents ou élèves sur des rôles financiers Core.
-- Tests négatifs d'isolation école/établissement/classe/élève, BOLA/IDOR, suspension et droits de produit.
-- Notes, bulletins, décisions scolaires et mutations financières : versionner, auditer, exiger les validations humaines appropriées.
-- Aucun secret, donnée élève réelle, pièce d'identité ou information d'authentification dans Git, tests, logs ou IA externe.
+Lire les exigences métier, le catalogue des modules, le playbook, la feuille de route, les ADR pertinents, les documents de sécurité, le plan d'exécution et les gates de release. Vérifier les contradictions et proposer un ADR si la décision change.
 
 ## Livraison
-- Travailler sur branche et PR relue; utiliser des fixtures synthétiques, des migrations additives et des contrats versionnés.
-- CI verte ne signifie ni production-ready, ni conformité juridique, ni intégration au Core.
-- En cas de dépendance manquante dans Monarque Connect, documenter le blocage et proposer le contrat **dans ShuleOps uniquement**. Attendre une autorisation séparée avant toute modification du Core.
+
+- Branche dédiée et Pull Request relue.
+- Migrations additives, fixtures synthétiques, OpenAPI versionné.
+- Tests unitaires, intégration, contrats, E2E, isolation négative et architecture.
+- Déclarer dépendances et licences.
+- Consigner toute dette technique avec sévérité, responsable et décision.
+- Si CI est indisponible, ne jamais déclarer les checks comme réussis ; marquer la validation CI comme BLOCKED/UNVERIFIED.
+- Une CI verte ne signifie ni production-ready ni conformité juridique.

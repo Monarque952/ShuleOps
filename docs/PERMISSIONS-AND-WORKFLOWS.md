@@ -1,41 +1,46 @@
-# Permissions, approbations et parcours des utilisateurs
+# Permissions, approbations et parcours utilisateurs
 
-**Statut : proposition de matrice métier à transformer en policy testée.**
+**Statut : matrice métier cible à transformer en policies testées.**  
+**Référence :** [ADR-006](ADR-006-IDENTITY-AND-AUTHORIZATION.md).
 
 ## Principes
 
-L'identité `User` est globale et unique; les rôles ShuleOps sont **contextuels et multiples**; le rôle Core `OWNER/ADMIN/SALES/FINANCE/OPERATIONS/VIEWER` ne remplace pas les rôles métier scolaires et ne doit pas leur accorder des droits par conversion automatique. Autoriser des rôles personnalisés **à partir de permissions fines approuvées**, sans possibilité de créer arbitrairement un rôle PLATFORM ou de supprimer les validations réglementaires.
+L'identité UserAccount est autonome dans ShuleOps. Les rôles sont contextuels, multiples, datés et révocables. Le modèle d'autorisation combine RBAC et ABAC. Le rôle technique ou administratif ne donne pas automatiquement accès aux notes, dossiers ou données financières.
+
+Les permissions sont atomiques, versionnées et contrôlées côté serveur. Les rôles personnalisés assemblent uniquement des permissions autorisées. Aucun rôle ne peut neutraliser une validation réglementaire, la séparation des tâches ou l'isolation tenant.
 
 ## Profils par défaut
 
-| Profil | Accès de base | Limites / validation |
+| Profil | Accès de base | Limites |
 |---|---|---|
-| Administrateur plateforme Core | Provisioning, sécurité/tenancy, support sécurisé | Pas de lecture illimitée des notes/dossiers par défaut |
-| Propriétaire/gestionnaire du groupe scolaire | Pilotage du ou des tenants explicitement délégués | Aucun transfert financier inter-tenant implicite |
-| Direction d'établissement | Gestion académique, arbitrages selon délégations | Ne valide pas une opération dont elle est bénéficiaire en conflit d'intérêt |
-| Direction des études / doyen / jury | Validation programmes/notes/délibérations/relevés | Séparation saisie et approbation quand requise |
-| Secrétariat / admissions | Candidatures, inscriptions, dossiers, attestations | Ne modifie pas notes validées ou paiements |
-| Enseignant / professeur | Planning, cours affectés, appel à chaque séance, cotation brouillon | Aucune modification de notes d'autres cours ou des siennes comme apprenant |
-| Comptabilité / caissier | Frais/échéances et écritures financières autorisées par Core | Pas de droit de lecture pédagogique global |
-| Responsable légal | Enfants reliés et champs autorisés par lien vérifié | Révocation, garde et restrictions documentées |
-| Apprenant | Son propre dossier et ressources permises selon âge | Aucune lecture du dossier des autres |
-| Auditeur / inspecteur | Accès expressément borné, tracé et expirant | Ne peut pas muter les résultats ni règlements |
+| Administrateur plateforme | provisioning et sécurité | pas de lecture scolaire illimitée |
+| Propriétaire/gestionnaire groupe | tenants explicitement délégués | aucun transfert financier implicite |
+| Direction établissement | pilotage et arbitrages délégués | contrôle des conflits d'intérêts |
+| Direction études / jury | validation pédagogique | séparation saisie/approbation |
+| Secrétariat / admissions | candidatures, inscriptions, dossiers | pas de mutation de notes validées |
+| Enseignant | cours affectés, appel, notes brouillon | pas d'accès hors affectation |
+| Comptabilité / caissier | opérations financières autorisées | pas de lecture pédagogique globale |
+| Responsable légal | enfants reliés et champs permis | relation vérifiée et révocable |
+| Apprenant | son dossier et ressources permises | aucune lecture des autres dossiers |
+| Auditeur / inspecteur | accès borné, tracé et expirant | aucune mutation |
 
-## Workflows d'approbation
+## Règle d'autorisation
 
-1. **Admission** : demande → contrôle pièces → sélection/décision motivée → inscription → notification. Liste d'attente et réinscription distinctes.
-2. **Résultats** : saisie enseignant → verrouillage période → vérification/contrôle → délibération → approbation et publication → correction motivée (version ultérieure).
-3. **Présences** : appel par séance → clôture → justification avec preuve si applicable → contestation/révision auditée.
-4. **Paiement** : attribution échéance/finance scolaire → commande canonique Core → paiement **vérifié** → rapprochement → reçu → exception/remboursement par capacité Core.
-5. **Transfert** : demande → vérification identité/qualité du demandeur → autorisation → délivrance de relevé signé → réception → conservation dans l'école source.
-6. **Communication** : établissement émetteur, destinataires explicitement visés, consentements et canaux, historique expéditeur/notifications/erreurs.
+Chaque opération vérifie principal actif, tenant, établissement, unité, rôle, permission, affectation, relation à la ressource, validité temporelle et conflits d'intérêts. Le client ne fournit jamais la preuve de son propre scope.
 
-## ABAC + RBAC
+## Workflows
 
-Résolution côté serveur : sujet authentifié/délégué + tenant + produit + établissement + rôle scolaire + affectation + ressource + action + validité temporelle + conflits d'intérêts. Les rôles par défaut facilitent l'initialisation; les permissions atomiques rendent la politique auditable.
+Admission : candidature → contrôle → décision humaine → inscription.  
+Résultats : saisie → vérification → délibération → approbation → publication → correction versionnée.  
+Présences : appel par séance → clôture → justification/correction auditée.  
+Paiement : échéance → commande idempotente → vérification → rapprochement → reçu.  
+Transfert : demande → contrôle d'autorité → autorisation → justificatif → réception → conservation source.  
+Communication : audience explicite → consentement/politique → livraison → historique.
 
-Les permissions personnalisées n'autorisent ni contournement des droits Core, ni accès aux logs/secrets, ni suppression de la provenance, ni élargissement d'accès aux mineurs sans revue.
+## Séparation des tâches
+
+Les initiateurs ne valident pas seuls les opérations sensibles lorsque la politique exige une seconde approbation. Les exceptions sont motivées, limitées dans le temps et auditées.
 
 ## Expérience utilisateur
 
-Sélecteur **profil/organisation/établissement** après login unique, sans afficher simultanément les données d'établissements indépendants; changement de contexte avec revalidation serveur. Dashboard dépendant du rôle actif et activités accessibles, jamais des permissions supposées côté frontend.
+Sélecteur de profil/organisation/établissement après connexion. Le changement de contexte déclenche une revalidation serveur. Le dashboard est dérivé du rôle actif ; masquer un bouton n'est jamais une mesure d'autorisation.
