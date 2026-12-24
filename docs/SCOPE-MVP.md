@@ -1,32 +1,34 @@
-> **ARCHIVE / HISTORIQUE — supersédé comme périmètre fonctionnel par [PRODUCT_REQUIREMENTS_V1](PRODUCT_REQUIREMENTS_V1.md) (19/11/2026).** Les décisions ci-dessous restent conservées comme trace du cadrage initial; ne pas les utiliser pour restreindre la V1 backend multi-niveaux.
+> **ARCHIVE / HISTORIQUE — supersédé comme périmètre fonctionnel par [PRODUCT_REQUIREMENTS_V1](PRODUCT_REQUIREMENTS_V1.md) et comme topologie par [ADR-003](ADR-003-AUTONOMOUS-MODULAR-ARCHITECTURE.md).** Les éléments métier restent une trace du cadrage initial. Les références à Monarque Connect ci-dessous ne décrivent plus l'architecture actuelle.
 
-# ShuleOps — périmètre de MVP envisagé
+# ShuleOps — périmètre de MVP initialement envisagé
 
-**Statut : conception, non implémenté.** Les intitulés ci-dessous sont des objectifs et non des fonctionnalités disponibles.
+**Statut : conception historique, non implémentée.** Les intitulés sont des objectifs, pas des fonctionnalités disponibles.
 
 ## Administration et scolarité
+
 - Paramètres établissement/campus, années et périodes scolaires, niveaux, filières/sections, classes et groupes.
 - Élèves, responsables vérifiés, admissions, inscriptions et réinscriptions avec historique.
-- Enseignants, affectations, matières, enseignements et emplois du temps simples.
-- Présences datées, corrections auditées.
-- Évaluations, notes, règles déterministes de calcul, validation et bulletins versionnés.
+- Enseignants, affectations, matières, enseignements et emplois du temps.
+- Présences datées et corrections auditées.
+- Évaluations, notes, règles versionnées, validation et bulletins.
 - Opérations de secrétariat et exports sécurisés.
 
-## Fonctions partagées envisagées via Core
-- Identités du personnel, organisations, établissements, entitlements et rôles de base.
-- Frais scolaires, échéances et remises **modélisés dans ShuleOps**; documents financiers, paiement constaté et caisse **canoniques dans Monarque Connect** après contrat adéquat.
-- Documents sensibles selon des règles de stockage et de portée validées; les pièces financières sont émises par le Core.
+## Fonctions autonomes retenues depuis ADR-003
 
-## Non inclus en MVP initial
-- Paie/RH complète; internat, bibliothèque, transport et cantine; application mobile native.
-- Accès parent/élève en production avant parcours d'identification et de délégation testé.
+Identité, organisations, établissements, entitlements, permissions, documents et audit sont des domaines ShuleOps. School Finance et SaaS Billing sont également autonomes et strictement séparés. Aucune capacité du Core Monarque Connect n'est un prérequis de lancement.
+
+## Non inclus dans le MVP initial
+
+- Paie/RH complète ; internat, bibliothèque, transport et cantine ; application mobile native.
+- Accès parent/élève en production avant validation des parcours d'identité et de délégation.
 - PSP, facturation fiscale officielle ou conformité déclarée sans preuves externes.
-- Moteur IA/agent autonome et toute décision scolaire finale prise sans validation autorisée.
+- Moteur IA/agent autonome et décision scolaire finale sans validation autorisée.
 
-## Acceptation
-- Parcours complet directeur / secrétariat / enseignant avec données de démonstration.
-- Isolation testée sur 2 organisations, 2 établissements et des classes/élèves distincts.
-- Toute correction de note laisse un historique explicite; bulletin calculé depuis snapshot reproductible.
-- Permissions et export soumis à contrôle serveur; absence de données privées dans les logs.
-- Rejeu d'une émission financière sans duplication; aucun montant confirmé sur simple requête cliente.
-- Tests unitaires, PostgreSQL, HTTP E2E, contrat API et procédure de restauration validés avant usage réel.
+## Acceptation historique
+
+- Parcours complet direction/secrétariat/enseignant avec données de démonstration.
+- Isolation testée sur organisations, établissements, classes et élèves distincts.
+- Toute correction de note laisse un historique explicite ; bulletin calculé depuis snapshot reproductible.
+- Permissions et exports soumis à contrôle serveur ; absence de données privées dans les logs.
+- Rejeu d'une opération financière sans duplication.
+- Tests unitaires, PostgreSQL, HTTP E2E, contrats API et restauration validés avant usage réel.
