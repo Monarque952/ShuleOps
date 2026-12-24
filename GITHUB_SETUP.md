@@ -19,7 +19,7 @@ Ne pas utiliser `monarque-connect` comme topic d'intégration ou de dépendance 
 
 ## Paramètres de sécurité à vérifier dans Settings
 
-- Branch ruleset sur `main) : PR obligatoire, interdiction de force-push et suppression.
+- Branch ruleset sur `main` : PR obligatoire, interdiction de force-push et suppression.
 - Exiger la CI documentaire et, dès que disponible, les checks applicatifs du build.
 - Exiger une revue indépendante lorsque l'équipe le permet.
 - Réviser régulièrement les collaborateurs, tokens et permissions des intégrations.
