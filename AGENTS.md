@@ -5,7 +5,7 @@
 - Modifier uniquement ce dépôt pour les tâches ShuleOps.
 - Ne pas modifier Monarque Connect ni aucun autre dépôt.
 - ShuleOps est autonome ; ne pas copier code, schéma, migration ou service d'un autre produit.
-- Lire README.md, docs/ARCHITECTURE.md, docs/ADR-003 à docs/ADR-011 et le document métier concerné avant toute modification structurelle.
+- Lire README.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-PLAYBOOK.md, docs/IMPLEMENTATION-ROADMAP.md, docs/MODULE-CATALOG.md, ADR-003 à ADR-011 et le document métier concerné avant toute modification structurelle.
 
 ## Architecture obligatoire
 
@@ -20,6 +20,17 @@
 - Pas de microservice ou base dédiée sans ADR et preuves techniques.
 - Modules activables côté serveur par établissement ; routes, écrans et jobs doivent tous respecter l'état.
 
+## API-first et séquencement obligatoire
+
+- OpenAPI est le contrat de référence des API HTTP ; il est conçu et relu avant le backend.
+- Toute capacité métier doit être utilisable sans frontend.
+- Le frontend consomme les API publiques ; aucune règle métier ou autorisation ne repose uniquement sur le client.
+- Un seul module métier est en cours à la fois.
+- Ne pas commencer le module suivant tant que le module courant n'est pas ACCEPTED backend ET frontend.
+- Suivre toutes les gates du DEVELOPMENT-PLAYBOOK.md ; aucune étape ne peut être sautée.
+- Les travaux transversaux autorisés ne doivent pas masquer un module incomplet ni contourner les gates.
+- Toute tâche doit annoncer le module, le périmètre V1, les critères d'acceptation et les dépendances avant de coder.
+
 ## Sécurité et données
 
 - Vérifier côté serveur tenant, établissement, unité, affiliation, rôle, permission et relation à la ressource.
@@ -32,12 +43,14 @@
 
 ## Avant de coder
 
-Lire les exigences métier, le catalogue des modules, les ADR pertinents, les documents de sécurité, le plan d'exécution et les gates de release. Vérifier les contradictions et proposer un ADR si la décision change.
+Lire les exigences métier, le catalogue des modules, le playbook, la feuille de route, les ADR pertinents, les documents de sécurité, le plan d'exécution et les gates de release. Vérifier les contradictions et proposer un ADR si la décision change.
 
 ## Livraison
 
 - Branche dédiée et Pull Request relue.
 - Migrations additives, fixtures synthétiques, OpenAPI versionné.
 - Tests unitaires, intégration, contrats, E2E, isolation négative et architecture.
-- Déclarer les dépendances et licences.
+- Déclarer dépendances et licences.
+- Consigner toute dette technique avec sévérité, responsable et décision.
+- Si CI est indisponible, ne jamais déclarer les checks comme réussis ; marquer la validation CI comme BLOCKED/UNVERIFIED.
 - Une CI verte ne signifie ni production-ready ni conformité juridique.
