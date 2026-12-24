@@ -18,6 +18,7 @@ Toute capacité métier est accessible par API et documentée par OpenAPI. Chaqu
 - [Feuille de route séquentielle des modules](docs/IMPLEMENTATION-ROADMAP.md)
 - [Catalogue des modules](docs/MODULE-CATALOG.md)
 - [Plan d'exécution et quality gates](docs/EXECUTION-PLAN-AND-QUALITY-GATES.md)
+- [Spécification du socle S0](docs/S0-FOUNDATION-SPEC.md)
 
 ## Documents d'architecture
 

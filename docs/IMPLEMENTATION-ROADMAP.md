@@ -5,6 +5,8 @@
 
 ## 1. Architecture d'exécution
 
+Le cadrage détaillé du premier lot S0 est défini dans [S0-FOUNDATION-SPEC.md](S0-FOUNDATION-SPEC.md). Les technologies listées dans ce document restent candidates jusqu'à validation des spikes et ADR de stack.
+
 Le projet conserve le monolithe modulaire autonome défini dans ADR-003. Le socle technique transversal précède les modules métier. Il ne faut pas créer des dizaines de modules vides pour simuler l'avancement.
 
 Chaque module métier suit intégralement le cycle du [Playbook de développement](DEVELOPMENT-PLAYBOOK.md) : Discovery → API Design → Backend → Frontend → Verification → Acceptance.
